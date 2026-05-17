@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benchmarkresultat – Examensarbete EF Core</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --text: #1a1a1a;
+    --muted: #666;
+    --border: #e0e0e0;
+    --accent: #2c5282;
+    --table-header: #f0f4f8;
+    --table-stripe: #f7f9fb;
+    --code-bg: #f1f3f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  header {
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+    margin: 0 0 0.5rem;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+
+  .meta {
+    background: var(--code-bg);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+    border-radius: 0 4px 4px 0;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    margin: 3rem 0 0.5rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--accent);
+  }
+
+  h2 .config {
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: var(--muted);
+    margin-left: 0.5rem;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    margin: 1.75rem 0 0.5rem;
+    color: var(--text);
+  }
+
+  .env-info {
+    font-family: "SF Mono", Monaco, Consolas, "Courier New", monospace;
+    background: var(--code-bg);
+    padding: 0.6rem 0.9rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+    border-radius: 4px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+    margin: 1rem 0 2rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  thead {
+    background: var(--table-header);
+  }
+
+  th {
+    padding: 0.6rem 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  th.num, td.num {
+    text-align: right;
+  }
+
+  td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .method {
+    font-family: "SF Mono", Monaco, Consolas, "Courier New", monospace;
+    font-size: 0.8rem;
+  }
+
+  .method-opt { color: #22863a; }
+  .method-naive { color: #b08800; }
+
+  footer {
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 3rem 0 0;
+  }
+
+  @media (max-width: 700px) {
+    .container { padding: 1.5rem 1rem 3rem; }
+    h1 { font-size: 1.4rem; }
+    h2 { font-size: 1.2rem; }
+    table { font-size: 0.78rem; }
+    th, td { padding: 0.45rem 0.5rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>Benchmarkresultat – Bilaga 1</h1>
+  <p class="subtitle">Fullständig rådata från examensarbetet om Entity Framework Core-prestanda</p>
+  <p class="subtitle" style="margin-top: 0.3rem;">Ossy Drakeneld &middot; .NET24 &middot; Chas Academy 2026</p>
+</header>
+
+<div class="meta">
+  <strong>Innehåller rådata</strong> från lokal SQL Server och Azure SQL Database för de metoder som refereras i examensarbetets avsnitt 4.
+  <br><br>
+  <strong>Miljö (båda):</strong> 11th Gen Intel Core i5-11500 2.70GHz, 1 CPU, 12 logiska / 6 fysiska kärnor, .NET 10.0.7, X64 RyuJIT x86-64-v4
+</div>
+
+<!-- ===================== NplusOne ===================== -->
+<h2>NplusOneBenchmarks <span class="config">(IterationCount=10, WarmupCount=2)</span></h2>
+
+<h3>Lokal SQL Server</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-MMWLAW  IterationCount=10  WarmupCount=2</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetReviews 200 (1 query med projektion)</td><td class="num">1.783 ms</td><td class="num">0.2667 ms</td><td class="num">0.1764 ms</td><td class="num">1.795 ms</td><td class="num">0.005</td><td class="num">0.00</td><td class="num">1</td><td class="num">42.9688</td><td class="num">7.8125</td><td class="num">-</td><td class="num">269.18 KB</td><td class="num">0.008</td></tr>
+<tr><td class="method method-opt">Opt: GetAllProducts (1 query + projection)</td><td class="num">12.899 ms</td><td class="num">0.2589 ms</td><td class="num">0.1713 ms</td><td class="num">12.842 ms</td><td class="num">0.040</td><td class="num">0.01</td><td class="num">2</td><td class="num">953.1250</td><td class="num">812.5000</td><td class="num">-</td><td class="num">5868.83 KB</td><td class="num">0.170</td></tr>
+<tr><td class="method method-naive">Naive: GetReviews 200 (1+200×2 queries = 401 roundtrips)</td><td class="num">81.161 ms</td><td class="num">30.4175 ms</td><td class="num">18.1010 ms</td><td class="num">72.102 ms</td><td class="num">0.249</td><td class="num">0.07</td><td class="num">5</td><td class="num">1250.0000</td><td class="num">750.0000</td><td class="num">-</td><td class="num">7699.84 KB</td><td class="num">0.223</td></tr>
+<tr><td class="method method-naive">Naive: GetAllProducts (1+2 000 queries)</td><td class="num">334.665 ms</td><td class="num">106.8949 ms</td><td class="num">63.6114 ms</td><td class="num">290.323 ms</td><td class="num">1.029</td><td class="num">0.25</td><td class="num">6</td><td class="num">5000.0000</td><td class="num">2000.0000</td><td class="num">-</td><td class="num">34487.89 KB</td><td class="num">1.000</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Azure SQL Database</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-MMWLAW  IterationCount=10  WarmupCount=2</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetReviews 200 (1 query med projektion)</td><td class="num">8.048 ms</td><td class="num">0.1915 ms</td><td class="num">0.1140 ms</td><td class="num">8.049 ms</td><td class="num">0.001</td><td class="num">1</td><td class="num">31.2500</td><td class="num">-</td><td class="num">268.43 KB</td><td class="num">0.008</td></tr>
+<tr><td class="method method-opt">Opt: GetAllProducts (1 query + projection)</td><td class="num">38.992 ms</td><td class="num">3.5291 ms</td><td class="num">2.3343 ms</td><td class="num">39.270 ms</td><td class="num">0.003</td><td class="num">3</td><td class="num">937.5000</td><td class="num">750.0000</td><td class="num">5867.85 KB</td><td class="num">0.178</td></tr>
+<tr><td class="method method-naive">Naive: GetReviews 200 (1+200×2 queries = 401 roundtrips)</td><td class="num">2,645.493 ms</td><td class="num">19.3721 ms</td><td class="num">12.8134 ms</td><td class="num">2,648.304 ms</td><td class="num">0.214</td><td class="num">6</td><td class="num">1000.0000</td><td class="num">-</td><td class="num">7429.36 KB</td><td class="num">0.226</td></tr>
+<tr><td class="method method-naive">Naive: GetAllProducts (1+2 000 queries)</td><td class="num">12,367.018 ms</td><td class="num">41.5853 ms</td><td class="num">21.7499 ms</td><td class="num">12,374.813 ms</td><td class="num">1.000</td><td class="num">7</td><td class="num">5000.0000</td><td class="num">2000.0000</td><td class="num">32938.79 KB</td><td class="num">1.000</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<!-- ===================== OverFetching ===================== -->
+<h2>OverFetchingBenchmarks <span class="config">(IterationCount=15, WarmupCount=3)</span></h2>
+
+<h3>Lokal SQL Server</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-AGBPQC  IterationCount=15  WarmupCount=3</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetPagedProducts (SQL COUNT + SKIP + TAKE)</td><td class="num">670.1 μs</td><td class="num">40.39 μs</td><td class="num">33.73 μs</td><td class="num">657.9 μs</td><td class="num">0.04</td><td class="num">0.00</td><td class="num">1</td><td class="num">17.5781</td><td class="num">-</td><td class="num">-</td><td class="num">114.25 KB</td><td class="num">0.02</td></tr>
+<tr><td class="method method-naive">Naive: GetPagedProducts (alla 2 000 till minnet, paginera i C#)</td><td class="num">20,123.7 μs</td><td class="num">310.03 μs</td><td class="num">258.89 μs</td><td class="num">20,199.5 μs</td><td class="num">1.31</td><td class="num">0.02</td><td class="num">4</td><td class="num">1250.0000</td><td class="num">656.2500</td><td class="num">218.7500</td><td class="num">6628.66 KB</td><td class="num">1.08</td></tr>
+<tr><td class="method method-opt">Opt: Customers projection (4 kolumner)</td><td class="num">39,496.6 μs</td><td class="num">1,567.71 μs</td><td class="num">1,466.44 μs</td><td class="num">40,025.2 μs</td><td class="num">2.58</td><td class="num">0.09</td><td class="num">5</td><td class="num">3076.9231</td><td class="num">1461.5385</td><td class="num">461.5385</td><td class="num">16718.75 KB</td><td class="num">2.71</td></tr>
+<tr><td class="method method-naive">Naive: Customers full entity (15+ kolumner)</td><td class="num">174,224.1 μs</td><td class="num">1,806.83 μs</td><td class="num">1,508.79 μs</td><td class="num">174,076.3 μs</td><td class="num">11.37</td><td class="num">0.13</td><td class="num">6</td><td class="num">11333.3333</td><td class="num">6333.3333</td><td class="num">1333.3333</td><td class="num">65814.5 KB</td><td class="num">10.68</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Azure SQL Database</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-AGBPQC  IterationCount=15  WarmupCount=3</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetPagedProducts (SQL COUNT + SKIP + TAKE)</td><td class="num">13.453 ms</td><td class="num">0.1627 ms</td><td class="num">0.1522 ms</td><td class="num">13.427 ms</td><td class="num">0.58</td><td class="num">0.02</td><td class="num">2</td><td class="num">15.6250</td><td class="num">-</td><td class="num">-</td><td class="num">112.97 KB</td><td class="num">0.02</td></tr>
+<tr><td class="method method-opt">Opt: Customers projection (4 kolumner)</td><td class="num">55.510 ms</td><td class="num">3.4254 ms</td><td class="num">3.0365 ms</td><td class="num">55.204 ms</td><td class="num">2.39</td><td class="num">0.16</td><td class="num">4</td><td class="num">3000.0000</td><td class="num">1375.0000</td><td class="num">375.0000</td><td class="num">16716.52 KB</td><td class="num">2.71</td></tr>
+<tr><td class="method method-naive">Naive: GetPagedProducts (alla 2 000 till minnet, paginera i C#)</td><td class="num">152.029 ms</td><td class="num">1.7057 ms</td><td class="num">1.5955 ms</td><td class="num">152.168 ms</td><td class="num">6.53</td><td class="num">0.27</td><td class="num">5</td><td class="num">1000.0000</td><td class="num">333.3333</td><td class="num">-</td><td class="num">6625.72 KB</td><td class="num">1.08</td></tr>
+<tr><td class="method method-naive">Naive: Customers full entity (15+ kolumner)</td><td class="num">176.479 ms</td><td class="num">4.4479 ms</td><td class="num">3.9429 ms</td><td class="num">176.984 ms</td><td class="num">7.58</td><td class="num">0.34</td><td class="num">6</td><td class="num">11333.3333</td><td class="num">6333.3333</td><td class="num">1333.3333</td><td class="num">65808.81 KB</td><td class="num">10.68</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<!-- ===================== ChangeTracking ===================== -->
+<h2>ChangeTrackingBenchmarks <span class="config">(IterationCount=15, WarmupCount=3)</span></h2>
+
+<h3>Lokal SQL Server</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-AGBPQC  IterationCount=15  WarmupCount=3</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: Products + Category (AsNoTracking, ingen snapshot)</td><td class="num">12.67 ms</td><td class="num">0.383 ms</td><td class="num">0.359 ms</td><td class="num">12.71 ms</td><td class="num">0.55</td><td class="num">0.02</td><td class="num">1</td><td class="num">953.1250</td><td class="num">812.5000</td><td class="num">-</td><td class="num">5.75 MB</td><td class="num">0.74</td></tr>
+<tr><td class="method method-opt">Opt: Orders + OrderItems (AsNoTracking, ingen snapshot)</td><td class="num">21.15 ms</td><td class="num">0.425 ms</td><td class="num">0.398 ms</td><td class="num">21.06 ms</td><td class="num">0.92</td><td class="num">0.03</td><td class="num">2</td><td class="num">1062.5000</td><td class="num">625.0000</td><td class="num">-</td><td class="num">6.39 MB</td><td class="num">0.82</td></tr>
+<tr><td class="method method-naive">Naive: Products + Category (change tracking ON, snapshot 2 000 obj)</td><td class="num">23.07 ms</td><td class="num">0.636 ms</td><td class="num">0.595 ms</td><td class="num">23.20 ms</td><td class="num">1.00</td><td class="num">0.04</td><td class="num">3</td><td class="num">1500.0000</td><td class="num">718.7500</td><td class="num">250.0000</td><td class="num">7.76 MB</td><td class="num">1.00</td></tr>
+<tr><td class="method method-naive">Naive: Orders + OrderItems (change tracking ON, snapshot 1 000+ obj)</td><td class="num">35.72 ms</td><td class="num">0.905 ms</td><td class="num">0.803 ms</td><td class="num">35.69 ms</td><td class="num">1.55</td><td class="num">0.05</td><td class="num">4</td><td class="num">1692.3077</td><td class="num">692.3077</td><td class="num">230.7692</td><td class="num">9.5 MB</td><td class="num">1.22</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Azure SQL Database</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-AGBPQC  IterationCount=15  WarmupCount=3</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: Products + Category (AsNoTracking, ingen snapshot)</td><td class="num">25.43 ms</td><td class="num">0.608 ms</td><td class="num">0.508 ms</td><td class="num">25.39 ms</td><td class="num">0.67</td><td class="num">0.06</td><td class="num">1</td><td class="num">937.5000</td><td class="num">750.0000</td><td class="num">-</td><td class="num">5.75 MB</td><td class="num">0.74</td></tr>
+<tr><td class="method method-naive">Naive: Products + Category (change tracking ON, snapshot 2 000 obj)</td><td class="num">38.21 ms</td><td class="num">3.382 ms</td><td class="num">3.164 ms</td><td class="num">39.36 ms</td><td class="num">1.01</td><td class="num">0.11</td><td class="num">2</td><td class="num">1461.5385</td><td class="num">692.3077</td><td class="num">230.7692</td><td class="num">7.76 MB</td><td class="num">1.00</td></tr>
+<tr><td class="method method-opt">Opt: Orders + OrderItems (AsNoTracking, ingen snapshot)</td><td class="num">149.58 ms</td><td class="num">2.415 ms</td><td class="num">2.259 ms</td><td class="num">149.58 ms</td><td class="num">3.94</td><td class="num">0.32</td><td class="num">3</td><td class="num">1000.0000</td><td class="num">750.0000</td><td class="num">-</td><td class="num">6.39 MB</td><td class="num">0.82</td></tr>
+<tr><td class="method method-naive">Naive: Orders + OrderItems (change tracking ON, snapshot 1 000+ obj)</td><td class="num">160.84 ms</td><td class="num">2.863 ms</td><td class="num">2.678 ms</td><td class="num">160.43 ms</td><td class="num">4.24</td><td class="num">0.35</td><td class="num">4</td><td class="num">1000.0000</td><td class="num">500.0000</td><td class="num">-</td><td class="num">9.49 MB</td><td class="num">1.22</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<!-- ===================== InMemory ===================== -->
+<h2>InMemoryBenchmarks <span class="config">(IterationCount=15, WarmupCount=3)</span></h2>
+
+<h3>Lokal SQL Server</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-AGBPQC  IterationCount=15  WarmupCount=3</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetRecentOrders (SQL ORDER BY + TOP 20)</td><td class="num">338.2 μs</td><td class="num">31.11 μs</td><td class="num">25.98 μs</td><td class="num">336.2 μs</td><td class="num">0.000</td><td class="num">0.00</td><td class="num">1</td><td class="num">13.6719</td><td class="num">0.9766</td><td class="num">-</td><td class="num">88.08 KB</td><td class="num">0.000</td></tr>
+<tr><td class="method method-opt">Opt: ExpensiveProducts (SQL WHERE + projektion)</td><td class="num">1,503.6 μs</td><td class="num">76.37 μs</td><td class="num">67.70 μs</td><td class="num">1,479.7 μs</td><td class="num">0.002</td><td class="num">0.00</td><td class="num">2</td><td class="num">109.3750</td><td class="num">50.7813</td><td class="num">-</td><td class="num">678.71 KB</td><td class="num">0.003</td></tr>
+<tr><td class="method method-naive">Naive: ExpensiveProducts (2 000 produkter till minnet, filter i C#)</td><td class="num">16,215.6 μs</td><td class="num">994.03 μs</td><td class="num">929.82 μs</td><td class="num">15,844.5 μs</td><td class="num">0.023</td><td class="num">0.00</td><td class="num">3</td><td class="num">1171.8750</td><td class="num">765.6250</td><td class="num">234.3750</td><td class="num">6121.51 KB</td><td class="num">0.023</td></tr>
+<tr><td class="method method-naive">Naive: GetRecentOrders (150 000 orders till minnet, sort i C#)</td><td class="num">692,085.7 μs</td><td class="num">21,136.77 μs</td><td class="num">19,771.35 μs</td><td class="num">695,497.1 μs</td><td class="num">1.001</td><td class="num">0.04</td><td class="num">4</td><td class="num">41000.0000</td><td class="num">21000.0000</td><td class="num">1000.0000</td><td class="num">269733.68 KB</td><td class="num">1.000</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Azure SQL Database</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-AGBPQC  IterationCount=15  WarmupCount=3</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetRecentOrders (SQL ORDER BY + TOP 20)</td><td class="num">6.490 ms</td><td class="num">0.0688 ms</td><td class="num">0.0643 ms</td><td class="num">6.476 ms</td><td class="num">0.010</td><td class="num">0.00</td><td class="num">1</td><td class="num">7.8125</td><td class="num">-</td><td class="num">-</td><td class="num">87.67 KB</td><td class="num">0.000</td></tr>
+<tr><td class="method method-opt">Opt: ExpensiveProducts (SQL WHERE + projektion)</td><td class="num">7.785 ms</td><td class="num">0.0909 ms</td><td class="num">0.0806 ms</td><td class="num">7.802 ms</td><td class="num">0.012</td><td class="num">0.00</td><td class="num">2</td><td class="num">109.3750</td><td class="num">31.2500</td><td class="num">-</td><td class="num">676.31 KB</td><td class="num">0.003</td></tr>
+<tr><td class="method method-naive">Naive: ExpensiveProducts (2 000 produkter till minnet, filter i C#)</td><td class="num">21.965 ms</td><td class="num">0.7091 ms</td><td class="num">0.6286 ms</td><td class="num">21.825 ms</td><td class="num">0.033</td><td class="num">0.00</td><td class="num">3</td><td class="num">1156.2500</td><td class="num">750.0000</td><td class="num">218.7500</td><td class="num">6119.79 KB</td><td class="num">0.023</td></tr>
+<tr><td class="method method-naive">Naive: GetRecentOrders (150 000 orders till minnet, sort i C#)</td><td class="num">673.806 ms</td><td class="num">20.3578 ms</td><td class="num">19.0427 ms</td><td class="num">674.859 ms</td><td class="num">1.001</td><td class="num">0.04</td><td class="num">4</td><td class="num">41000.0000</td><td class="num">21000.0000</td><td class="num">1000.0000</td><td class="num">269729.91 KB</td><td class="num">1.000</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<!-- ===================== Aggregation ===================== -->
+<h2>AggregationBenchmarks <span class="config">(IterationCount=10, WarmupCount=2)</span></h2>
+
+<h3>Lokal SQL Server</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-MMWLAW  IterationCount=10  WarmupCount=2</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetCategoryStats (SQL COUNT/AVG/MIN/MAX per kategori)</td><td class="num">17,005.1 μs</td><td class="num">187.0 μs</td><td class="num">97.83 μs</td><td class="num">16,983.3 μs</td><td class="num">0.008</td><td class="num">4</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">100.16 KB</td><td class="num">0.000</td></tr>
+<tr><td class="method method-naive">Naive: GetCategoryStats (N+1 + COUNT/AVG i C#)</td><td class="num">39,374.1 μs</td><td class="num">5,046.6 μs</td><td class="num">3,337.98 μs</td><td class="num">40,612.2 μs</td><td class="num">0.018</td><td class="num">5</td><td class="num">1250.0000</td><td class="num">625.0000</td><td class="num">250.0000</td><td class="num">7008.18 KB</td><td class="num">0.008</td></tr>
+<tr><td class="method method-opt">Opt: GetTopSelling (SQL GROUP BY + SUM, TOP 10)</td><td class="num">991,255.9 μs</td><td class="num">8,866.9 μs</td><td class="num">5,276.58 μs</td><td class="num">990,619.6 μs</td><td class="num">0.463</td><td class="num">6</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">103.11 KB</td><td class="num">0.000</td></tr>
+<tr><td class="method method-naive">Naive: GetTopSelling (~600 000 orderrader till minnet, gruppera i C#)</td><td class="num">2,139,036.2 μs</td><td class="num">30,122.9 μs</td><td class="num">17,925.63 μs</td><td class="num">2,136,384.2 μs</td><td class="num">1.000</td><td class="num">7</td><td class="num">121000.0000</td><td class="num">44000.0000</td><td class="num">3000.0000</td><td class="num">889887.68 KB</td><td class="num">1.000</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Azure SQL Database</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-MMWLAW  IterationCount=10  WarmupCount=2</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th><th class="num">Gen2</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-opt">Opt: GetCategoryStats (SQL COUNT/AVG/MIN/MAX per kategori)</td><td class="num">29.800 ms</td><td class="num">0.8699 ms</td><td class="num">0.5754 ms</td><td class="num">29.781 ms</td><td class="num">0.013</td><td class="num">0.00</td><td class="num">2</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">99.51 KB</td><td class="num">0.000</td></tr>
+<tr><td class="method method-naive">Naive: GetCategoryStats (N+1 + COUNT/AVG i C#)</td><td class="num">359.697 ms</td><td class="num">10.8936 ms</td><td class="num">7.2054 ms</td><td class="num">356.073 ms</td><td class="num">0.163</td><td class="num">0.00</td><td class="num">3</td><td class="num">1000.0000</td><td class="num">-</td><td class="num">-</td><td class="num">7007.9 KB</td><td class="num">0.008</td></tr>
+<tr><td class="method method-naive">Naive: GetTopSelling (~600 000 orderrader till minnet, gruppera i C#)</td><td class="num">2,208.406 ms</td><td class="num">68.6453 ms</td><td class="num">45.4046 ms</td><td class="num">2,206.573 ms</td><td class="num">1.000</td><td class="num">0.03</td><td class="num">4</td><td class="num">121000.0000</td><td class="num">44000.0000</td><td class="num">3000.0000</td><td class="num">889880.5 KB</td><td class="num">1.000</td></tr>
+<tr><td class="method method-opt">Opt: GetTopSelling (SQL GROUP BY + SUM, TOP 10)</td><td class="num">4,504.330 ms</td><td class="num">154.2693 ms</td><td class="num">102.0396 ms</td><td class="num">4,463.263 ms</td><td class="num">2.040</td><td class="num">0.06</td><td class="num">5</td><td class="num">-</td><td class="num">-</td><td class="num">-</td><td class="num">102.34 KB</td><td class="num">0.000</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<!-- ===================== SplitQuery ===================== -->
+<h2>SplitQueryBenchmarks <span class="config">(IterationCount=15, WarmupCount=2)</span></h2>
+
+<h3>Lokal SQL Server</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-MYJJEF  IterationCount=15  WarmupCount=2</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-naive">Naive: 50 produkter + Reviews + Tags (single JOIN, Cartesian explosion)</td><td class="num">12.68 ms</td><td class="num">0.308 ms</td><td class="num">0.288 ms</td><td class="num">12.64 ms</td><td class="num">1.00</td><td class="num">0.03</td><td class="num">1</td><td class="num">718.7500</td><td class="num">265.6250</td><td class="num">4442.1 KB</td><td class="num">1.00</td></tr>
+<tr><td class="method method-opt">Opt: 50 produkter + Reviews + Tags (AsSplitQuery, 4 separata queries)</td><td class="num">84.25 ms</td><td class="num">0.294 ms</td><td class="num">0.260 ms</td><td class="num">84.15 ms</td><td class="num">6.65</td><td class="num">0.15</td><td class="num">3</td><td class="num">-</td><td class="num">-</td><td class="num">1017.41 KB</td><td class="num">0.23</td></tr>
+<tr><td class="method method-naive">Naive: 1000 produkter + Reviews + Tags (single JOIN, Cartesian explosion)</td><td class="num">286.44 ms</td><td class="num">10.026 ms</td><td class="num">8.888 ms</td><td class="num">285.91 ms</td><td class="num">22.60</td><td class="num">0.84</td><td class="num">4</td><td class="num">15000.0000</td><td class="num">2000.0000</td><td class="num">92449.39 KB</td><td class="num">20.81</td></tr>
+<tr><td class="method method-opt">Opt: 1000 produkter + Reviews + Tags (AsSplitQuery, 4 separata queries)</td><td class="num">1,707.65 ms</td><td class="num">163.547 ms</td><td class="num">152.982 ms</td><td class="num">1,641.42 ms</td><td class="num">134.71</td><td class="num">12.05</td><td class="num">5</td><td class="num">3000.0000</td><td class="num">1000.0000</td><td class="num">21603.02 KB</td><td class="num">4.86</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Azure SQL Database</h3>
+<div class="env-info">BenchmarkDotNet v0.15.8, Windows 11 (10.0.26200.8246/25H2/2025Update/HudsonValley2)
+Job=Job-MYJJEF  IterationCount=15  WarmupCount=2</div>
+
+<div class="table-wrapper">
+<table>
+<thead><tr>
+  <th>Method</th><th class="num">Mean</th><th class="num">Error</th><th class="num">StdDev</th>
+  <th class="num">Median</th><th class="num">Ratio</th><th class="num">RatioSD</th><th class="num">Rank</th>
+  <th class="num">Gen0</th><th class="num">Gen1</th>
+  <th class="num">Allocated</th><th class="num">Alloc Ratio</th>
+</tr></thead>
+<tbody>
+<tr><td class="method method-naive">Naive: 50 produkter + Reviews + Tags (single JOIN, Cartesian explosion)</td><td class="num">26.64 ms</td><td class="num">2.359 ms</td><td class="num">2.092 ms</td><td class="num">26.69 ms</td><td class="num">1.01</td><td class="num">0.11</td><td class="num">1</td><td class="num">718.7500</td><td class="num">218.7500</td><td class="num">4441.08 KB</td><td class="num">1.00</td></tr>
+<tr><td class="method method-opt">Opt: 50 produkter + Reviews + Tags (AsSplitQuery, 4 separata queries)</td><td class="num">81.64 ms</td><td class="num">2.072 ms</td><td class="num">1.938 ms</td><td class="num">81.29 ms</td><td class="num">3.08</td><td class="num">0.24</td><td class="num">2</td><td class="num">142.8571</td><td class="num">-</td><td class="num">1016.93 KB</td><td class="num">0.23</td></tr>
+<tr><td class="method method-naive">Naive: 1000 produkter + Reviews + Tags (single JOIN, Cartesian explosion)</td><td class="num">460.02 ms</td><td class="num">1.812 ms</td><td class="num">1.695 ms</td><td class="num">459.61 ms</td><td class="num">17.36</td><td class="num">1.31</td><td class="num">5</td><td class="num">15000.0000</td><td class="num">2000.0000</td><td class="num">92448.51 KB</td><td class="num">20.82</td></tr>
+<tr><td class="method method-opt">Opt: 1000 produkter + Reviews + Tags (AsSplitQuery, 4 separata queries)</td><td class="num">1,043.93 ms</td><td class="num">4.135 ms</td><td class="num">3.453 ms</td><td class="num">1,044.14 ms</td><td class="num">39.40</td><td class="num">2.98</td><td class="num">6</td><td class="num">-</td><td class="num">-</td><td class="num">21601.16 KB</td><td class="num">4.86</td></tr>
+</tbody>
+</table>
+</div>
+
+<footer>
+  Genererad från BenchmarkDotNet-rapport &middot; Examensarbete .NET24 &middot; 2026
+</footer>
+
+</div>
+</body>
+</html>
